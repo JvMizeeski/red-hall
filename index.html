@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case RedHall · João Vitor Mizeeski</title>
+<meta name="description" content="Proposta de UX para o app da RedHall: do momento na cabine a uma relação contínua.">
+<link rel="preload" href="fonts/syne-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Syne";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/syne-700.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/inter-600.woff2) format("woff2")}
+:root{
+  --bg:#0b090a; --bg2:#141012; --glass:#ffffff12; --glass-strong:#ffffff1f;
+  --ink:#f4efee; --mute:#b3a9a8; --on-red:#fff; --red:#ff2a3d; --red2:#ff6b5a;
+  --line:#ffffff1f; --line-red:#ff2a3d99;
+  --sp-2xs:4px; --sp-xs:8px; --sp-sm:12px; --sp-md:16px; --sp-lg:24px; --sp-xl:32px; --sp-2xl:48px; --sp-3xl:64px; --sp-4xl:96px;
+  --r-sm:12px; --r-lg:18px; --r-xl:22px; --r-full:999px;
+  --pad:72px; --max:1296px;
+  --display:"Syne", "Inter", system-ui, sans-serif;
+  --text:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--red2);outline-offset:3px;border-radius:8px}
+
+/* layout */
+.section{padding:var(--sp-4xl) var(--pad)}
+.wrap{max-width:var(--max);margin:0 auto;display:flex;flex-direction:column;gap:var(--sp-2xl)}
+.bg1{background:var(--bg)} .bg2{background:var(--bg2)}
+
+/* type */
+.h1{font-family:var(--display);font-weight:700;font-size:72px;line-height:1.05;letter-spacing:-.02em}
+.h2{font-family:var(--display);font-weight:700;font-size:48px;line-height:1.05;letter-spacing:-.01em}
+.h3{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2}
+.stat{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;letter-spacing:-.01em;color:var(--red)}
+.lead{font-size:18px;line-height:1.6;color:var(--mute)}
+.small{font-size:14px;line-height:1.5;color:var(--mute)}
+.caption{font-size:12px;line-height:1.4;color:var(--mute)}
+.label{font-size:14px;line-height:1.4;font-weight:600}
+.head{display:flex;flex-direction:column;gap:var(--sp-md);max-width:760px}
+
+/* components */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:var(--sp-sm) var(--sp-lg);border-radius:var(--r-full);font-weight:600;font-size:16px;line-height:1.4;transition:transform .2s, box-shadow .2s, background .2s;white-space:nowrap}
+.btn-primary{background:var(--red);color:var(--on-red);box-shadow:0 10px 20px #ff293d59}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px #ff293d73}
+.btn-ghost{background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);color:var(--ink)}
+.btn-ghost:hover{background:#ffffff2a}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-lg);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:flex;flex-direction:column;gap:var(--sp-sm)}
+.chip{border:1px solid var(--line);border-radius:var(--r-full);padding:var(--sp-xs) var(--sp-md);font-size:14px;color:var(--mute);white-space:nowrap}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);background:#0b090ad9;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nav .logo{width:160px;height:21px}
+.nav-links{display:flex;gap:24px;font-size:14px;color:var(--mute)}
+.nav-links a{transition:color .2s;position:relative}
+.nav-links a:hover,.nav-links a.active{color:var(--ink)}
+.nav-links a.active::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--red)}
+.menu-btn{display:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);align-items:center;justify-content:center}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:16px;height:1.5px;background:var(--ink);position:relative;border-radius:2px;transition:.2s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-5px}.menu-btn span::after{top:5px}
+.nav.open .menu-btn span{background:transparent}
+.nav.open .menu-btn span::before{top:0;transform:rotate(45deg)}
+.nav.open .menu-btn span::after{top:0;transform:rotate(-45deg)}
+
+/* hero */
+.hero{overflow:hidden;padding:72px var(--pad);background:radial-gradient(ellipse 800px 343px at 400px 515px,#ff2a3d38,#ff2a3d00),var(--bg)}
+.hero-row{max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:var(--sp-3xl)}
+.hero-text{flex:1;display:flex;flex-direction:column;gap:var(--sp-xl);align-items:flex-start}
+.stage{position:relative;width:560px;height:680px;flex:none}
+.stage .malha{position:absolute;inset:0;width:560px;height:680px;animation:breathe 7s ease-in-out infinite}
+.stage .phone-slot{position:absolute;left:130px;top:30px}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.02)}}
+
+/* phone (base 300 x 620) */
+.phone{width:300px;height:620px;padding:12px;border-radius:46px;position:relative;background:linear-gradient(116deg,#3a3335 0%,#121011 28.6%,#2a2426 71.4%);filter:drop-shadow(0 40px 45px #00000099);flex:none}
+.phone::after{content:"";position:absolute;left:105px;top:22px;width:90px;height:24px;border-radius:12px;background:#000;z-index:3}
+.screen{width:276px;height:596px;border-radius:36px;overflow:hidden;padding:56px 18px 18px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse 115px 425px at 138px 468px,#ff2a3d6b,#ff2a3d00),#0a0809;position:relative}
+.screen .eyebrow{font-size:14px;color:var(--mute);line-height:1.5}
+.screen .title{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.15}
+.screen .glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.screen .cap{font-size:12px;line-height:1.4;color:var(--mute)}
+.screen .spacer{flex:1}
+.screen .pbtn{min-height:48px;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;padding:12px 16px;width:100%;transition:transform .15s, background .2s}
+.screen .pbtn:active{transform:scale(.97)}
+.screen .pbtn.red{background:var(--red);color:#fff;box-shadow:0 10px 20px #ff293d59}
+.screen .pbtn.ghost{background:var(--glass-strong);border:1px solid var(--line)}
+.screen .row2{display:flex;gap:8px}
+.screen .row2 .pbtn{flex:1}
+.opt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.opt-chip{border:1px solid var(--line);border-radius:var(--r-full);padding:8px 16px;font-size:14px;color:var(--mute);transition:.2s}
+.opt-chip[aria-pressed="true"]{background:#ff2a3d2e;border-color:var(--red);color:var(--ink)}
+.check-row{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.4}
+.check-row img{width:16px;height:16px}
+.mesh{width:156px;height:276px;margin:-18px auto -24px}
+.swatches{display:flex;gap:6px}
+.swatches i{flex:1;height:18px;border-radius:6px;border:1px solid #ffffff26}
+.terr{font-family:var(--display);font-weight:700;font-size:16px;line-height:1.15}
+.q{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.15;text-align:center}
+.peca{height:150px;border-radius:18px;background:linear-gradient(155deg,#5a2226 0%,#2a1214 71%);display:flex;align-items:center;justify-content:center}
+.peca img{width:110px;height:120px}
+.why{font-size:14px;line-height:1.5}
+.why b{color:var(--red2);font-weight:600}
+.loja{flex-direction:row !important;justify-content:space-between;font-size:12px}
+.mapa{height:200px;position:relative;border-radius:18px;background:var(--glass);border:1px solid var(--line);overflow:hidden}
+.mapa .ax-h{position:absolute;left:9px;right:9px;top:50%;height:1px;background:#ffffff26}
+.mapa .ax-v{position:absolute;top:9px;bottom:9px;left:50%;width:1px;background:#ffffff26}
+.mapa .reg{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ff6b5a55,#ff6b5a00 70%);left:119px;top:19px}
+.mapa .lbl{position:absolute;font-size:10px;color:var(--mute)}
+.mapa .dot{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--red);box-shadow:0 0 0 6px #ff2a3d33,0 0 24px #ff2a3d;transform:translate(-50%,-50%);transition:left .6s cubic-bezier(.3,1.4,.5,1),top .6s cubic-bezier(.3,1.4,.5,1)}
+.stop{flex-direction:row !important;align-items:center;gap:12px !important}
+.stop .n{width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.stop .t{font-size:14px;font-weight:600;line-height:1.4}
+.toast{position:absolute;left:18px;right:18px;bottom:84px;background:#1d1719f2;border:1px solid var(--line-red);border-radius:14px;padding:10px 12px;font-size:12px;opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none;z-index:4}
+.toast.show{opacity:1;transform:none}
+
+/* video frames */
+.vframe{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff2a3d38 0%,#891d289c 50%,#4f171dcd 75%,#311317e6 87.5%,#141012 100%)}
+.vframe .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+.vframe .ph img{width:84px;height:84px;transition:transform .25s}
+.vframe .ph .t{font-weight:600;font-size:16px}
+.vframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vframe .poster{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.vframe .poster>img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transition:opacity .3s}
+.vframe .poster::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 50%,#0b090ad9,#0b090a40)}
+.vframe .poster .ph{z-index:1}
+.vframe .poster:hover>img.cover{opacity:.7}
+.vframe .poster:hover .ph img{transform:scale(1.08)}
+.videos2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-lg)}
+.steps-chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.steps-chips .arr{color:var(--red);font-size:14px}
+
+/* grids */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-lg);align-items:stretch}
+.sci .src{font-size:12px;color:var(--red2)}
+.sci hr{border:0;height:1px;background:var(--line);margin-top:auto}
+.sci .use{font-size:14px;font-weight:600;line-height:1.4}
+
+/* solução */
+.solucao{background:radial-gradient(ellipse 1440px 966px at 1152px 676px,#ff2a3d29,#ff2a3d00),var(--bg2)}
+.telas{display:flex;justify-content:space-between;gap:16px}
+.tela{display:flex;flex-direction:column;gap:16px;align-items:center;width:246px;flex:none}
+.scaled{width:246px;height:508.4px;position:relative}
+.scaled .phone{position:absolute;left:0;top:0;transform:scale(.82);transform-origin:0 0}
+.tab{width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-md) var(--sp-lg);display:flex;flex-direction:column;gap:4px;transition:.25s}
+.tab:hover{background:#ffffff08}
+.tab[aria-selected="true"]{background:var(--glass);border-color:var(--line-red)}
+.tab[aria-selected="true"] .h3{color:var(--red)}
+.tela .scaled{transition:opacity .3s}
+.sol-tabs{display:none}
+
+/* ciclo */
+.ciclo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:stretch}
+.cstep{padding:var(--sp-md);gap:4px;border-radius:var(--r-xl)}
+.cstep.hl{background:#ff2a3d24;border-color:var(--line-red)}
+
+/* plano */
+.fases{display:flex;flex-direction:column;gap:10px}
+.fase{display:flex;align-items:center;height:44px}
+.fase .h3{width:240px;flex:none}
+.bar{height:44px;border-radius:var(--r-sm);background:linear-gradient(90deg,#ff2a3d,#ff6b5a);display:flex;align-items:center;padding-left:14px;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;width:0;max-width:100%;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.fases.in .bar{width:var(--w)}
+.sub{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+
+/* sobre */
+.sobre{display:flex;gap:var(--sp-3xl);align-items:flex-start}
+.sobre>div{flex:1;display:flex;flex-direction:column}
+.sobre .txt{gap:32px;align-items:flex-start}
+.creds{gap:12px}
+.cred{padding:var(--sp-md) var(--sp-lg);gap:4px;border-radius:var(--r-lg)}
+.cred .t{font-weight:600;font-size:16px;line-height:1.4}
+.actions{display:flex;flex-wrap:wrap;gap:var(--sp-sm)}
+
+/* outros projetos */
+.projs{display:flex;flex-direction:column;gap:var(--sp-xl)}
+.proj{gap:var(--sp-md)}
+.proj-head{display:flex;gap:var(--sp-xl);align-items:flex-end;justify-content:space-between}
+.proj-head>div{display:flex;flex-direction:column;gap:4px;flex:none;min-width:220px}
+.proj-head .small{max-width:620px}
+.proj .src,.behance .src{font-size:12px;color:var(--red2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags .chip{font-size:12px;padding:4px 10px}
+.car{position:relative}
+.track{--h:380px;display:flex;gap:var(--sp-sm);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r-lg)}
+.track::-webkit-scrollbar{display:none}
+.track button{flex:none;scroll-snap-align:start;height:var(--h);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:#ffffff0a;cursor:zoom-in}
+.track img{height:100%;width:auto;max-width:calc(100vw - 2 * var(--pad) - 50px);object-fit:cover;object-position:left top;transition:transform .3s}
+.track button:hover img{transform:scale(1.02)}
+.car-ctl{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-sm);margin-top:var(--sp-sm)}
+.car-ctl .n{font-size:12px;color:var(--mute)}
+.car-ctl .btns{display:flex;gap:8px}
+.car-ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass);font-size:16px;transition:background .2s,opacity .2s}
+.car-ctl button:hover{background:#ffffff2a}
+.car-ctl button:disabled{opacity:.35;cursor:default}
+.behance{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--sp-lg)}
+.behance>div{display:flex;flex-direction:column;gap:4px}
+.lightbox{margin:auto;max-width:96vw;max-height:94vh;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);background:#0b090a;overflow:auto}
+.lightbox::backdrop{background:#000000d9;backdrop-filter:blur(4px)}
+.lightbox img{max-width:96vw;max-height:94vh;width:auto;height:auto}
+.lb-close{position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:#1d1719f2;border:1px solid var(--line);font-size:16px;z-index:2}
+
+footer{padding:32px var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1240px){
+  :root{--pad:40px}
+  .h1{font-size:60px}
+  .stage{transform:scale(.86);transform-origin:right center;margin-left:-78px}
+  .telas{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;justify-content:flex-start}
+  .tela{scroll-snap-align:start}
+  .ciclo{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  :root{--pad:16px}
+  .section{padding:64px var(--pad)}
+  .wrap{gap:32px}
+  .nav{padding:0 16px}
+  .menu-btn{display:flex}
+  .nav-links{position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:#0b090af2;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-height:0;overflow:hidden;transition:max-height .3s}
+  .nav-links a{padding:14px 16px;border-top:1px solid #ffffff0d;font-size:16px}
+  .nav-links a.active::after{display:none}
+  .nav.open .nav-links{max-height:420px}
+  .hero{padding:48px 16px;background:radial-gradient(ellipse 400px 500px at 50% 75%,#ff2a3d38,#ff2a3d00),var(--bg)}
+  .hero-row{flex-direction:column;gap:32px;align-items:stretch}
+  .h1{font-size:40px}
+  .h2{font-size:30px}
+  .lead{font-size:16px}
+  .hero-text .btn{width:100%}
+  .stage{transform:none;margin:0 auto;width:358px;height:620px}
+  .stage .malha{left:-101px;width:560px;height:680px;top:-30px;opacity:.6}
+  .stage .phone-slot{left:29px;top:0}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .grid4.sci-grid{grid-template-columns:minmax(0,1fr)}
+  .grid4 .card{padding:16px}
+  .desafio .stat{font-size:28px}
+  .desafio .h3{font-size:16px}
+  .videos2{grid-template-columns:1fr;gap:32px}
+  .telas{gap:24px;margin:0 -16px;padding:0 16px 12px;scroll-padding:0 16px}
+  .tela{width:300px}
+  .scaled{width:300px;height:620px}
+  .scaled .phone{transform:none}
+  .tela .tab{display:none}
+  .sol-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+  .sol-tabs::-webkit-scrollbar{display:none}
+  .sol-tabs button{flex:none}
+  .sol-tabs button[aria-selected="true"]{background:#ff2a3d2e;border-color:var(--red);color:var(--ink)}
+  .ciclo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cstep{padding:16px}
+  .fase{flex-direction:column;align-items:flex-start;height:auto;gap:6px}
+  .fase .h3{width:auto;font-size:16px}
+  .bar{height:36px}
+  .fases.in .bar{width:calc(var(--w) * .55 + 30%)}
+  .fase{width:100%}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3 .h3{font-size:17px;overflow-wrap:anywhere}
+  .grid3 .card{padding:16px}
+  .sub{font-size:20px}
+  .sobre{flex-direction:column;gap:32px}
+  .sobre .txt .btn{width:100%}
+  .hero-text .actions,.hero-text .actions .btn{width:100%}
+  .proj-head{flex-direction:column;align-items:flex-start;gap:var(--sp-sm)}
+  .proj{padding:16px}
+  .track{--h:220px}
+  .track img{max-width:calc(100vw - 2 * var(--pad) - 64px)}
+  .behance{flex-direction:column;align-items:stretch}
+  .behance .btn{width:100%}
+  footer{padding:24px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  .rv{opacity:1;transform:none}
+  .bar{width:var(--w)}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav" aria-label="Seções">
+  <a href="#topo" aria-label="RedHall, voltar ao topo"><img class="logo" src="assets/logo.svg" alt="RedHall"></a>
+  <div class="nav-links" id="navLinks">
+    <a href="#video">Vídeo</a>
+    <a href="#desafio">Desafio</a>
+    <a href="#ciencia">Ciência</a>
+    <a href="#solucao">Solução</a>
+    <a href="#processo">Processo</a>
+    <a href="#plano">Plano</a>
+    <a href="#sobre">Sobre mim</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="hero-row">
+    <div class="hero-text">
+      <h1 class="h1">Sete segundos para conhecer. Um app para continuar conhecendo.</h1>
+      <p class="lead">Uma proposta para transformar o momento na cabine em uma relação contínua com o app.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#video">Assistir à apresentação</a>
+        <a class="btn btn-ghost" href="docs/RedHall-Ideacao-do-projeto.pdf" download="RedHall - Ideação do projeto.pdf">Baixar o documento (PDF)</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="false">
+      <img class="malha" src="assets/malhaFundo.svg" alt="">
+      <div class="phone-slot" data-screen="revelacao"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section bg1" id="video">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">A proposta</h2><p class="lead">Do problema à solução, com o protótipo funcionando na tela.</p></div>
+    <!-- Para ligar o vídeo de apresentação: coloque o arquivo em videos/ e preencha data-src (e data-poster, opcional) -->
+    <div class="vframe rv" data-src="" data-poster="" data-title="Vídeo de apresentação" data-caption="Em breve"></div>
+  </div>
+</section>
+
+<section class="section bg2 desafio" id="desafio">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">O risco é a experiência morrer na saída da cabine</h2><p class="lead">O encantamento acontece na cabine. O app precisa sustentá-lo.</p></div>
+    <div class="grid4" id="statCards"></div>
+  </div>
+</section>
+
+<section class="section bg1" id="ciencia">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">Por que funciona</h2><p class="lead">Quatro achados da pesquisa que guiam cada tela.</p></div>
+    <div class="grid4 sci-grid" id="sciCards"></div>
+  </div>
+</section>
+
+<section class="section solucao" id="solucao">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">Um espelho que explica</h2><p class="lead">O app devolve algo sobre a pessoa antes de pedir qualquer coisa.</p></div>
+    <div class="sol-tabs" role="tablist" aria-label="Telas do app" id="solTabs"></div>
+    <div class="telas" id="telas"></div>
+  </div>
+</section>
+
+<section class="section bg1" id="ciclo">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">Cada volta deixa o território mais preciso</h2><p class="lead">A cabine é a porta de entrada, não o fim.</p></div>
+    <div class="ciclo" id="cicloSteps"></div>
+  </div>
+</section>
+
+<section class="section bg2" id="processo">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">Do esqueleto ao protótipo</h2><p class="lead">Feito à mão: da baixa fidelidade à versão final.</p></div>
+    <div class="videos2">
+      <div class="vframe rv" data-src="videos/baixa-fidelidade.mp4" data-poster="videos/baixa-fidelidade.jpg" data-title="Baixa fidelidade" data-caption="O esqueleto: gravação do wireframe"></div>
+      <div class="vframe rv" data-src="videos/alta-fidelidade.mp4" data-poster="videos/alta-fidelidade.jpg" data-title="Alta fidelidade" data-caption="Timelapse do protótipo final"></div>
+    </div>
+    <div class="steps-chips rv">
+      <span class="chip">Moodboard</span><span class="arr">→</span>
+      <span class="chip">Wireframe</span><span class="arr">→</span>
+      <span class="chip">Componentes</span><span class="arr">→</span>
+      <span class="chip">Protótipo</span>
+    </div>
+    <div class="actions rv">
+      <a class="btn btn-ghost" href="https://www.figma.com/design/EEqIByTUlizDgtIVtn7rOG/Case---RedHall?node-id=3-3&amp;t=WzOAcsgjDneVmuDx-1" target="_blank" rel="noopener">Abrir o projeto no Figma ↗</a>
+    </div>
+  </div>
+</section>
+
+<section class="section bg2" id="plano">
+  <div class="wrap">
+    <div class="head rv"><h2 class="h2">Como eu conduziria</h2><p class="lead">Double Diamond enxuto, com a cabine em campo como laboratório.</p></div>
+    <div class="fases" id="fases"></div>
+    <h3 class="sub rv">Como medir</h3>
+    <div class="grid3" id="metricas"></div>
+  </div>
+</section>
+
+<section class="section bg1" id="sobre">
+  <div class="wrap">
+    <div class="sobre">
+      <div class="txt rv">
+        <div class="head"><h2 class="h2">Design com o cérebro no centro</h2><p class="lead">Sou João Vitor, designer de produto, UX e UI. Traduzo como as pessoas constroem identidade em jornadas e interfaces.</p></div>
+        <a class="btn btn-primary" href="https://mizeeski.com" target="_blank" rel="noopener">Acessar Portfolio</a>
+      </div>
+      <div class="creds" id="creds"></div>
+    </div>
+    <div class="head rv"><h3 class="sub">Outros projetos</h3><p class="small">Um recorte do que já construí, de produto a marca. Toque nas imagens para ampliar.</p></div>
+    <div class="projs" id="projs"></div>
+    <article class="card behance rv">
+      <div>
+        <p class="src">Design gráfico · web · visual</p>
+        <h3 class="h3">Antes do produto, o visual</h3>
+        <p class="small">Anos de trabalho como designer gráfico e web designer, no digital. Está tudo no Behance.</p>
+      </div>
+      <a class="btn btn-ghost" href="https://www.behance.net/joovimizeesk" target="_blank" rel="noopener">Ver no Behance ↗</a>
+    </article>
+  </div>
+  <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+    <button class="lb-close" aria-label="Fechar">✕</button>
+    <img alt="">
+  </dialog>
+</section>
+</main>
+
+<footer>
+  <span>Case RedHall · proposta de UX para o app</span>
+  <span>João Vitor Mizeeski · 2026</span>
+</footer>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const h = (html) => { const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; };
+
+/* ---------- conteúdo ---------- */
+const stats = [
+  ['7 s','Retenção','Um motivo para voltar ao app depois da cabine.'],
+  ['40 mil','UX explicável','Cada peça com um porquê simples.'],
+  ['LGPD','Privacidade','Consentimento sem travar a fila.'],
+  ['0 → 1','Do zero ao um','Validar rápido, com um design system leve.']
+];
+const sci = [
+  ['Howlett et al., 2013','Caimento é leitura social','Só o corte do terno mudou a primeira impressão, em até 5 segundos.','No app: o porquê de cada peça.'],
+  ['Swann · Solomon · Belk','Primeiro, ser reconhecido','Confiamos no que confirma quem somos. A roupa vira segunda pele.','No app: "isso é você?"'],
+  ['Veryzer e Hutchinson, 1998','O conjunto vale mais','Basta uma peça destoar para o look perder valor.','No app: looks completos, lado a lado.'],
+  ['Norton et al., 2012','Valorizamos o que construímos','O esforço de montar aumenta o valor percebido.','No app: a pessoa lapida o perfil.']
+];
+const ciclo = [
+  ['Cabine','Scan 360° em 7 s'],['Revelação','"Isso é você?"'],['Calibrar','A pessoa lapida o perfil'],
+  ['Rota','Curadoria vira compra'],['Diário','Como me senti usando'],['Novo scan','O estilo evoluiu',true]
+];
+const fases = [
+  ['Imersão','1 semana',180],['Protótipo crítico','2 semanas',300],['Teste na cabine','contínuo',420],
+  ['MVP + design system','2 a 3 semanas',420],['Ciclos quinzenais','contínuo',720]
+];
+const metricas = [
+  ['Entrada','Lista de espera que vira scan'],['Reconhecimento','"Isso sou eu" na Revelação'],['Explicabilidade','Abre e entende o porquê'],
+  ['Continuidade','Volta em 7 e 30 dias, sem push'],['Conversão','Rota que vira compra'],['Recorrência','Novo scan em 6 meses']
+];
+const creds = [
+  ['UX e UI no Easy Health','SaaS de saúde: dado sensível com boa experiência'],
+  ['Cofundador da Haky Club','Marca de vestuário: modelagem e coleção'],
+  ['Pós em Neurociência e Comportamento Humano','Divulgação científica sobre o cérebro'],
+  ['Pós em UX e Eng. de Software','Área de tecnologia e graduação em administração']
+];
+const projs = [
+  { org:'Nexera · fintech B2C', name:'Nix', tags:['Design system','Telas','Sem IA'],
+    text:'Design system e telas da conta digital: multicontas, cobrança, Pix e agendamentos. Na época não existia IA generativa: cada componente, variante e tela foi feito na mão, na unha.',
+    imgs:[['ds nix1.png',1801,884,'Design system do Nix no Figma: fundações, componentes e estilos de texto'],
+          ['ds nix2.png',1877,922,'Telas da home do Nix com multicontas, saldo e gráficos de cobrança']] },
+  { org:'Marca própria · vestuário', name:'Haky Club', tags:['Marca','Produto','Jornada','Instagram'],
+    text:'Montei a marca sozinho: identidade visual, embalagem, estampas, fornecedores, jornada de compra e a presença no Instagram. Da organização da empresa ao primeiro drop.',
+    imgs:[['haky-projeto.png',1728,847,'Board da Haky Club: logotipo, identidade visual, primeiro drop e grid do Instagram'],
+          ['haky-projeto2.png',1852,808,'Embalagem, referências e pauta de kickoff da Haky Club'],
+          ['haky1.jpeg',781,1600,'Post do Instagram da Haky Club com a caixa preta e o logotipo da máscara'],
+          ['haky2.jpeg',782,1600,'Post do Instagram da Haky Club'],
+          ['haky3.jpeg',784,1600,'Post do Instagram da Haky Club'],
+          ['haky4.jpeg',785,1600,'Post do Instagram da Haky Club'],
+          ['haky5.jpeg',792,1600,'Post do Instagram da Haky Club']] },
+  { org:'Plataforma de vendas digitais', name:'Multidrop', tags:['Design system do zero','Fluxos'],
+    text:'Criei o design system do zero e desenhei os fluxos: onboarding, confirmação de e-mail, checkout, marketplace e afiliados. Cada fluxo mapeado tela a tela, com estados e exceções.',
+    imgs:[['multidrop1.png',1805,867,'Mapa de fluxos da Multidrop no Figma: checkout, marketplace e área de membros'],
+          ['multidrop2.png',1753,930,'Fluxos de confirmação de e-mail e onboarding da Multidrop']] },
+  { org:'Essentia · Easy Health', name:'Easy Health', tags:['Design system do zero','Fluxos','SaaS de saúde'],
+    text:'Design system criado do zero, de átomos a organismos e templates, para um SaaS de saúde. Dado sensível com boa experiência, e fluxos mapeados antes de virar tela.',
+    imgs:[['ds essentia 2.png',1652,850,'Átomos e moléculas do design system do Easy Health: botões, radios e avatares'],
+          ['ds essentia 1.png',1871,904,'Organismos do design system do Easy Health: navegação, modais, formulários e tabelas'],
+          ['ds essentia 3.png',1825,831,'Fluxo atual e jornada de integração mapeados no FigJam']] }
+];
+
+/* ---------- telas do app ---------- */
+const swatches = ['#6b2c2f','#9a5a3c','#c7a27a','#3e4a3a','#2b2a35'].map(c=>`<i style="background:${c}"></i>`).join('');
+const screens = {
+  intencao: { title:'Intenção', text:'O que você quer transmitir?', html:`
+    <p class="eyebrow">Antes do scan</p>
+    <p class="title">O que você quer transmitir?</p>
+    <div class="opt-chips" data-chips>
+      <button class="opt-chip" aria-pressed="true">Autoridade</button>
+      <button class="opt-chip" aria-pressed="false">Leveza</button>
+      <button class="opt-chip" aria-pressed="false">Criatividade</button>
+      <button class="opt-chip" aria-pressed="false">Presença</button>
+    </div>
+    <div class="glass">
+      <p class="cap">Sua privacidade</p>
+      <div class="check-row"><img src="assets/check.svg" alt="">Malha criada em 3D</div>
+      <div class="check-row"><img src="assets/check.svg" alt="">Lojas recebem tamanho e estilo</div>
+      <div class="check-row"><img src="assets/check.svg" alt="">Dados de mercado: só se você permitir</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="pbtn red" data-toast="Tudo certo. A cabine já sabe o que você quer transmitir.">Continuar para o scan</button>`},
+  revelacao: { title:'Revelação', text:'Uma pergunta só: isso é você?', html:`
+    <p class="eyebrow">Sua leitura · 7 s</p>
+    <img class="mesh" src="assets/meshHero.svg" alt="Malha 3D abstrata do corpo, sem foto">
+    <div class="glass">
+      <p class="cap">Seu território</p>
+      <p class="terr">Essencial · Urbano · Confiante</p>
+      <div class="swatches">${swatches}</div>
+      <p class="cap">Cartela Outono Profundo</p>
+    </div>
+    <div class="spacer"></div>
+    <p class="q">Isso é você?</p>
+    <div class="row2">
+      <button class="pbtn ghost" data-toast="Sem problema. Vamos calibrar juntos.">Ajustar</button>
+      <button class="pbtn red" data-toast="Perfeito. Seu território está salvo.">Sou eu</button>
+    </div>`},
+  porque: { title:'Por que essa peça?', text:'Todo item vem com o motivo.', html:`
+    <p class="eyebrow">Para a entrevista de segunda</p>
+    <div class="peca"><img src="assets/camisa.svg" alt="Camisa vinho com decote em V"></div>
+    <div class="glass">
+      <p class="cap">Por que essa peça?</p>
+      <p class="why">O <b>decote em V</b> alonga a linha do pescoço e o <b>vinho</b> conversa com o seu subtom quente.</p>
+      <p class="cap">Ver na sua silhueta · ver medidas</p>
+    </div>
+    <div class="glass loja"><span class="cap">2º piso</span><span>Tam. M separado</span></div>
+    <div class="spacer"></div>
+    <button class="pbtn red" data-toast="Separado. Tamanho M te espera no 2º piso.">Separar para provar</button>`},
+  mapa: { title:'Mapa e Calibrar', text:'O perfil muda a cada escolha.', html:`
+    <p class="eyebrow">Mapa do território</p>
+    <div class="mapa" data-mapa>
+      <div class="reg"></div><div class="ax-h"></div><div class="ax-v"></div>
+      <span class="lbl" style="left:50%;top:6px;transform:translateX(-50%)">Estruturado</span>
+      <span class="lbl" style="left:50%;bottom:6px;transform:translateX(-50%)">Fluido</span>
+      <span class="lbl" style="left:8px;top:50%;transform:translateY(-120%)">Clássico</span>
+      <span class="lbl" style="right:8px;top:50%;transform:translateY(-120%)">Experimental</span>
+      <div class="dot" style="left:46%;top:34%"></div>
+    </div>
+    <p class="cap" data-mapa-msg>Você escolheu blazer estruturado. Seu território se moveu.</p>
+    <p class="terr">Qual te deixa mais à vontade?</p>
+    <div class="row2">
+      <button class="pbtn ghost" data-move="20,24" data-msg="Alfaiataria puxou você para o clássico estruturado.">Alfaiataria</button>
+      <button class="pbtn ghost" data-move="74,62" data-msg="Assimétrico abriu espaço para o experimental.">Assimétrico</button>
+    </div>`},
+  rota: { title:'Rota nas lojas', text:'Poucas peças, no tamanho certo.', html:`
+    <p class="eyebrow">Sua rota de hoje · 3 lojas</p>
+    <div class="glass stop"><span class="n">1</span><div><p class="t">Camisa vinho, decote em V</p><p class="cap">Loja parceira · 2º piso</p></div></div>
+    <div class="glass stop"><span class="n">2</span><div><p class="t">Calça de alfaiataria grafite</p><p class="cap">Já está no seu guarda-roupa</p></div></div>
+    <div class="glass stop"><span class="n">3</span><div><p class="t">Cinto de couro caramelo</p><p class="cap">Loja parceira · 1º piso</p></div></div>
+    <div class="glass"><p class="cap">Combina com o que você já tem</p><p class="why">A camisa vinho fecha o look com a calça grafite e o tênis branco.</p></div>
+    <div class="spacer"></div>
+    <button class="pbtn red" data-toast="Rota iniciada. Primeira parada: 2º piso.">Começar rota</button>`}
+};
+const order = ['intencao','revelacao','porque','mapa','rota'];
+const phoneHTML = (key) => `<div class="phone"><div class="screen" data-key="${key}">${screens[key].html}<div class="toast" role="status" aria-live="polite"></div></div></div>`;
+
+/* ---------- render ---------- */
+$('#statCards').append(...stats.map(([n,t,x],i)=>h(`<article class="card rv" style="transition-delay:${i*80}ms"><p class="stat">${n}</p><h3 class="h3">${t}</h3><p class="small">${x}</p></article>`)));
+$('#sciCards').append(...sci.map(([s,t,x,u],i)=>h(`<article class="card sci rv" style="transition-delay:${i*80}ms"><p class="src">${s}</p><h3 class="h3">${t}</h3><p class="small">${x}</p><hr><p class="use">${u}</p></article>`)));
+$('#cicloSteps').append(...ciclo.map(([t,x,hl],i)=>h(`<div class="card cstep rv${hl?' hl':''}" style="transition-delay:${i*70}ms"><p class="h3">${t}</p><p class="small">${x}</p></div>`)));
+$('#fases').append(...fases.map(([n,d,w])=>h(`<div class="fase"><p class="h3">${n}</p><div class="bar" style="--w:${w}px">${d}</div></div>`)));
+$('#metricas').append(...metricas.map(([t,x],i)=>h(`<div class="card rv" style="transition-delay:${i*60}ms"><p class="h3">${t}</p><p class="small">${x}</p></div>`)));
+$('#creds').append(...creds.map(([t,x],i)=>h(`<div class="card cred rv" style="transition-delay:${i*70}ms"><p class="t">${t}</p><p class="small">${x}</p></div>`)));
+$('#projs').append(...projs.map((p,i)=>h(`<article class="card proj rv" style="transition-delay:${i*60}ms">
+  <div class="proj-head">
+    <div><p class="src">${p.org}</p><h4 class="h3">${p.name}</h4></div>
+    <p class="small">${p.text}</p>
+  </div>
+  <div class="tags">${p.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+  <div class="car">
+    <div class="track" tabindex="0" aria-label="Imagens de ${p.name}">${p.imgs.map(([f,w,hh,alt])=>`<button type="button" data-full="img/${encodeURIComponent(f)}"><img src="img/${encodeURIComponent(f)}" width="${w}" height="${hh}" alt="${alt}" loading="lazy" decoding="async"></button>`).join('')}</div>
+    <div class="car-ctl"><span class="n">${p.imgs.length} imagens</span><div class="btns"><button type="button" data-dir="-1" aria-label="Imagem anterior">←</button><button type="button" data-dir="1" aria-label="Próxima imagem">→</button></div></div>
+  </div>
+</article>`)));
+document.querySelectorAll('.car').forEach(c=>{
+  const tr=c.querySelector('.track'), [pv,nx]=c.querySelectorAll('[data-dir]');
+  const upd=()=>{ pv.disabled=tr.scrollLeft<4; nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4; };
+  c.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{
+    const items=[...tr.children], x=tr.scrollLeft, d=+b.dataset.dir;
+    const t = d>0 ? items.find(it=>it.offsetLeft-tr.offsetLeft>x+4) : [...items].reverse().find(it=>it.offsetLeft-tr.offsetLeft<x-4);
+    tr.scrollTo({left: t ? t.offsetLeft-tr.offsetLeft : (d>0?tr.scrollWidth:0), behavior:'smooth'});
+  }));
+  tr.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd);
+  tr.querySelectorAll('img').forEach(im=>im.addEventListener('load',upd)); upd();
+});
+const lb=$('#lightbox'), lbImg=lb.querySelector('img');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-full]'); if(!b) return;
+  lbImg.src=b.dataset.full; lbImg.alt=b.querySelector('img').alt; lb.showModal();
+});
+lb.addEventListener('click',e=>{ if(e.target!==lbImg) lb.close(); });
+$('.phone-slot').innerHTML = phoneHTML('revelacao');
+
+const telas = $('#telas'), solTabs = $('#solTabs');
+order.forEach((k,i)=>{
+  telas.append(h(`<div class="tela" data-key="${k}" id="tela-${k}">
+    <div class="scaled">${phoneHTML(k)}</div>
+    <button class="tab" role="tab" aria-selected="false" data-key="${k}"><span class="h3">${screens[k].title}</span><span class="small">${screens[k].text}</span></button>
+  </div>`));
+  solTabs.append(h(`<button class="chip" role="tab" aria-selected="false" aria-controls="tela-${k}" data-key="${k}">${screens[k].title}</button>`));
+});
+function select(key, scroll){
+  document.querySelectorAll('[role=tab][data-key]').forEach(b=>b.setAttribute('aria-selected', b.dataset.key===key));
+  document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('dim', t.dataset.key!==key));
+  if (scroll){ const el=$('#tela-'+key); telas.scrollTo({left: el.offsetLeft - telas.offsetLeft - (window.innerWidth<=900?16:0), behavior:'smooth'}); }
+}
+document.querySelectorAll('[role=tab][data-key]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.key, b.classList.contains('chip'))));
+select('revelacao', false);
+// no carrossel, a tela visível vira a selecionada
+let st; telas.addEventListener('scroll',()=>{ clearTimeout(st); st=setTimeout(()=>{
+  if (window.innerWidth>900) return;
+  let best=null,bd=1e9; document.querySelectorAll('.tela').forEach(t=>{const d=Math.abs(t.getBoundingClientRect().left-16); if(d<bd){bd=d;best=t;}});
+  if(best) document.querySelectorAll('.sol-tabs [data-key]').forEach(b=>b.setAttribute('aria-selected', b.dataset.key===best.dataset.key));
+},90)});
+if (window.innerWidth<=900) requestAnimationFrame(()=>select('revelacao', true));
+
+/* interações dentro dos celulares */
+document.addEventListener('click',(e)=>{
+  const chip=e.target.closest('.opt-chip');
+  if(chip){ chip.parentElement.querySelectorAll('.opt-chip').forEach(c=>c.setAttribute('aria-pressed', c===chip)); return; }
+  const mv=e.target.closest('[data-move]');
+  if(mv){ const scr=mv.closest('.screen'); const [x,y]=mv.dataset.move.split(','); const dot=scr.querySelector('.dot'); dot.style.left=x+'%'; dot.style.top=y+'%'; scr.querySelector('[data-mapa-msg]').textContent=mv.dataset.msg; return; }
+  const tb=e.target.closest('[data-toast]');
+  if(tb){ const t=tb.closest('.screen').querySelector('.toast'); t.textContent=tb.dataset.toast; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+});
+
+/* vídeos */
+document.querySelectorAll('.vframe').forEach(f=>{
+  const {src,poster,title,caption}=f.dataset;
+  if(!src){ f.innerHTML=`<div class="ph"><img src="assets/play.svg" alt=""><p class="t">${title}</p><p class="small">${caption}</p></div>`; return; }
+  const p=h(`<button class="poster" aria-label="Reproduzir: ${title}">${poster?`<img class="cover" src="${poster}" alt="">`:''}<div class="ph"><img src="assets/play.svg" alt=""><p class="t">${title}</p><p class="small">${caption}</p></div></button>`);
+  p.addEventListener('click',()=>{
+    const v=document.createElement('video'); v.src=src; v.controls=true; v.playsInline=true; v.preload='auto'; if(poster) v.poster=poster;
+    f.innerHTML=''; f.append(v); v.play().catch(()=>{});
+  });
+  f.append(p);
+});
+
+/* nav */
+const nav=$('#nav'), mb=$('#menuBtn');
+mb.addEventListener('click',()=>{ const o=nav.classList.toggle('open'); mb.setAttribute('aria-expanded',o); mb.setAttribute('aria-label',o?'Fechar menu':'Abrir menu'); });
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');mb.setAttribute('aria-expanded',false);}));
+const links=[...document.querySelectorAll('.nav-links a')];
+const secs=links.map(a=>$(a.getAttribute('href')));
+const spy=()=>{ const y=window.scrollY+120; let cur=null; secs.forEach((s,i)=>{ if(s && s.offsetTop<=y) cur=i; }); links.forEach((a,i)=>a.classList.toggle('active',i===cur)); };
+window.addEventListener('scroll',spy,{passive:true}); spy();
+
+/* reveal */
+const io=new IntersectionObserver((es)=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} }),{threshold:.15});
+document.querySelectorAll('.rv, .fases').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
